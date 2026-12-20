@@ -54,7 +54,6 @@ import {
 import { LogoutButton } from "@/components/logout-button"
 import { useToast } from "@/components/ui/use-toast"
 import { AdminSidebar, MobileHeader, MobileMenu } from "../components/AdminLayout"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Calendar as CalendarComponent } from "@/components/ui/calendar"
 import { CalendarIcon } from "lucide-react"
 import { format } from "date-fns"
@@ -1055,33 +1054,33 @@ export default function AdminSettingsPage() {
           {/* Edit Expiration Date Dialog */}
           <AlertDialog open={editExpirationDialog.isOpen} onOpenChange={(open) => !open && setEditExpirationDialog({ isOpen: false, user: null, packageExpiry: "" })}>
             <AlertDialogContent className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md border-none rounded-none m-0 p-0">
-              <div className="h-screen w-screen flex items-center justify-center p-8">
-                <div className="bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 border border-white/20 rounded-3xl shadow-2xl w-full max-w-5xl max-h-[90vh] overflow-hidden">
+              <div className="h-screen w-screen overflow-y-auto flex items-start sm:items-center justify-center p-3 sm:p-8">
+                <div className="bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 border border-white/20 rounded-3xl shadow-2xl w-full max-w-5xl max-h-[95vh] overflow-y-auto">
                   
                   {/* Header */}
-                  <div className="bg-gradient-to-r from-amber-500/10 to-amber-600/5 border-b border-white/10 p-8">
+                  <div className="bg-gradient-to-r from-amber-500/10 to-amber-600/5 border-b border-white/10 p-4 sm:p-8">
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-6">
-                        <div className="w-20 h-20 bg-amber-500/20 rounded-2xl flex items-center justify-center">
+                      <div className="flex items-center gap-3 sm:gap-6">
+                        <div className="hidden sm:flex w-20 h-20 bg-amber-500/20 rounded-2xl flex items-center justify-center">
                           <Calendar className="h-10 w-10 text-amber-400" />
                 </div>
                         <div>
-                          <AlertDialogTitle className="text-4xl font-bold text-white mb-2">
+                          <AlertDialogTitle className="text-2xl sm:text-4xl font-bold text-white mb-2">
                             Edit Expiration Date
                 </AlertDialogTitle>
-                          <AlertDialogDescription className="text-white/70 text-xl">
+                          <AlertDialogDescription className="text-white/70 text-base sm:text-xl">
                             Update package expiration for {editExpirationDialog.user?.name}
                 </AlertDialogDescription>
                         </div>
                       </div>
-                      <AlertDialogCancel className="bg-white/10 hover:bg-white/20 border-white/20 text-white h-14 w-14 rounded-2xl p-0 transition-all">
+                      <AlertDialogCancel className="bg-white/10 hover:bg-white/20 border-white/20 text-white h-14 w-14 shrink-0 rounded-2xl p-0 transition-all">
                         <X className="h-7 w-7" />
                       </AlertDialogCancel>
                     </div>
                   </div>
 
                   {/* Main Content */}
-                  <div className="p-8 overflow-y-auto max-h-[calc(90vh-200px)]">
+                  <div className="p-4 sm:p-8">
                     <div className="grid grid-cols-1 xl:grid-cols-2 gap-10">
                       
                       {/* Left Side - Client Info */}
@@ -1121,16 +1120,16 @@ export default function AdminSettingsPage() {
                                 <div>
                                   <p className="text-white/60 text-sm mb-1">Current Expiry</p>
                                   <p className="font-bold text-white text-xl">
-                                    {editExpirationDialog.user?.packageExpiry ? 
-                                      new Date(editExpirationDialog.user.packageExpiry).toLocaleDateString() : 'N/A'}
+                                    {(editExpirationDialog.user?.package?.endDate || editExpirationDialog.user?.packageExpiry) ? 
+                                      new Date((editExpirationDialog.user.package?.endDate || editExpirationDialog.user.packageExpiry)!).toLocaleDateString() : 'N/A'}
                                   </p>
                                 </div>
                                 <div className={`px-4 py-2 rounded-xl text-base font-bold ${
-                                  editExpirationDialog.user?.packageExpiry && new Date(editExpirationDialog.user.packageExpiry) > new Date()
+                                  (editExpirationDialog.user?.package?.endDate || editExpirationDialog.user?.packageExpiry) && new Date((editExpirationDialog.user.package?.endDate || editExpirationDialog.user.packageExpiry)!) > new Date()
                                     ? 'bg-green-500/20 text-green-400'
                                     : 'bg-red-500/20 text-red-400'
                                 }`}>
-                                  {editExpirationDialog.user?.packageExpiry && new Date(editExpirationDialog.user.packageExpiry) > new Date()
+                                  {(editExpirationDialog.user?.package?.endDate || editExpirationDialog.user?.packageExpiry) && new Date((editExpirationDialog.user.package?.endDate || editExpirationDialog.user.packageExpiry)!) > new Date()
                                     ? '🟢 Active' : '🔴 Expired'}
                                 </div>
                               </div>
@@ -1187,41 +1186,30 @@ export default function AdminSettingsPage() {
                         
                         {/* Date Picker Card */}
                         <div className="bg-gradient-to-br from-white/10 to-white/5 border border-white/20 rounded-2xl p-8">
-                          <Popover>
-                            <PopoverTrigger asChild>
-                              <Button
-                                variant="outline"
-                                className={`w-full h-20 text-left font-normal bg-white/10 border-white/30 text-white hover:bg-white/20 text-xl rounded-2xl transition-all ${
-                                  !newExpirationDate && "text-white/50"
-                                }`}
-                              >
-                                <CalendarIcon className="mr-4 h-8 w-8" />
-                                <div>
-                                  <p className="text-sm text-white/60 mb-1">Selected Date</p>
-                                  <p className="text-xl font-bold">
-                                    {newExpirationDate ? (
-                                      format(newExpirationDate, "PPP")
-                                    ) : (
-                                      "Pick a date"
-                                    )}
-                                  </p>
-                                </div>
-                              </Button>
-                            </PopoverTrigger>
-                            <PopoverContent 
-                              className="w-auto p-0 bg-gray-900 border border-white/20" 
-                              align="start"
-                            >
-                              <CalendarComponent
-                                mode="single"
-                                selected={newExpirationDate}
-                                onSelect={setNewExpirationDate}
-                                disabled={(date: Date) => date < new Date()}
-                                initialFocus
-                                className="bg-gray-900 text-white border-0"
-                              />
-                            </PopoverContent>
-                          </Popover>
+                          {/* Selected date summary */}
+                          <div className="w-full rounded-2xl border border-white/30 bg-white/10 p-5 text-white">
+                            <div className="flex items-center gap-4">
+                              <CalendarIcon className="h-8 w-8 shrink-0" />
+                              <div>
+                                <p className="text-sm text-white/60 mb-1">Selected Date</p>
+                                <p className="text-xl font-bold">
+                                  {newExpirationDate ? format(newExpirationDate, "PPP") : "Pick a date below"}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Calendar shown inline (no popup) so it works on every browser/tablet */}
+                          <div className="mt-6 flex justify-center">
+                            <CalendarComponent
+                              mode="single"
+                              selected={newExpirationDate}
+                              defaultMonth={newExpirationDate && newExpirationDate > new Date() ? newExpirationDate : new Date()}
+                              onSelect={setNewExpirationDate}
+                              disabled={(date: Date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
+                              className="rounded-xl bg-gray-900 text-white border border-white/20"
+                            />
+                          </div>
 
                           {/* Quick Select Buttons */}
                           <div className="mt-8 space-y-4">
